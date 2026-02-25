@@ -1,0 +1,372 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CRM Novo API",
+    "version": "1.0.0",
+    "description": "API do CRM Novo"
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Local" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "admin@crmnovo.com" },
+                  "password": { "type": "string", "example": "admin123" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token JWT retornado" },
+          "401": { "description": "Credenciais inválidas" }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Usuário autenticado",
+        "responses": { "200": { "description": "Dados do usuário atual" } }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "delete": {
+        "tags": ["Auth"],
+        "summary": "Logout",
+        "responses": { "200": { "description": "Logout realizado" } }
+      }
+    },
+    "/api/v1/leads": {
+      "get": {
+        "tags": ["Leads"],
+        "summary": "Listar leads",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["novo", "qualificado", "proposta", "ganho", "perdido"] } },
+          { "name": "temperature", "in": "query", "schema": { "type": "string", "enum": ["quente", "morno", "frio"] } },
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Busca por nome ou empresa" }
+        ],
+        "responses": { "200": { "description": "Lista de leads" } }
+      },
+      "post": {
+        "tags": ["Leads"],
+        "summary": "Criar lead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lead": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string", "example": "João Silva" },
+                      "company": { "type": "string", "example": "Empresa Ltda" },
+                      "phone": { "type": "string", "example": "(11) 99999-0000" },
+                      "email": { "type": "string", "example": "joao@empresa.com" },
+                      "status": { "type": "string", "enum": ["novo", "qualificado", "proposta", "ganho", "perdido"] },
+                      "temperature": { "type": "string", "enum": ["quente", "morno", "frio"] },
+                      "business_type": { "type": "string" },
+                      "estimated_value": { "type": "number" },
+                      "city": { "type": "string" },
+                      "state": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Lead criado" } }
+      }
+    },
+    "/api/v1/leads/{id}": {
+      "get": {
+        "tags": ["Leads"],
+        "summary": "Buscar lead",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Lead encontrado" } }
+      },
+      "put": {
+        "tags": ["Leads"],
+        "summary": "Atualizar lead",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "lead": { "type": "object" } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Lead atualizado" } }
+      },
+      "delete": {
+        "tags": ["Leads"],
+        "summary": "Deletar lead",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "204": { "description": "Deletado" } }
+      }
+    },
+    "/api/v1/organizacoes": {
+      "get": {
+        "tags": ["Organizações"],
+        "summary": "Listar organizações",
+        "responses": { "200": { "description": "Lista de organizações" } }
+      },
+      "post": {
+        "tags": ["Organizações"],
+        "summary": "Criar organização",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organizacao": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "cnpj": { "type": "string" },
+                      "owner_name": { "type": "string" },
+                      "owner_email": { "type": "string" },
+                      "phone": { "type": "string" },
+                      "plan": { "type": "string", "enum": ["basico", "profissional", "enterprise"] },
+                      "status": { "type": "string", "enum": ["ativo", "inativo", "trial", "inadimplente"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Organização criada" } }
+      }
+    },
+    "/api/v1/organizacoes/{id}": {
+      "get": {
+        "tags": ["Organizações"],
+        "summary": "Buscar organização",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Organização encontrada" } }
+      },
+      "put": {
+        "tags": ["Organizações"],
+        "summary": "Atualizar organização",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "organizacao": { "type": "object" } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Organização atualizada" } }
+      },
+      "delete": {
+        "tags": ["Organizações"],
+        "summary": "Deletar organização",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "204": { "description": "Deletado" } }
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Listar usuários",
+        "responses": { "200": { "description": "Lista de usuários" } }
+      },
+      "post": {
+        "tags": ["Usuários"],
+        "summary": "Criar usuário",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuario": {
+                    "type": "object",
+                    "properties": {
+                      "full_name": { "type": "string" },
+                      "email": { "type": "string" },
+                      "password": { "type": "string" },
+                      "password_confirmation": { "type": "string" },
+                      "role": { "type": "string", "enum": ["user", "admin", "super_admin"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Usuário criado" } }
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Buscar usuário",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Usuário encontrado" } }
+      },
+      "put": {
+        "tags": ["Usuários"],
+        "summary": "Atualizar usuário",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "usuario": { "type": "object" } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Usuário atualizado" } }
+      },
+      "delete": {
+        "tags": ["Usuários"],
+        "summary": "Deletar usuário",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "204": { "description": "Deletado" } }
+      }
+    },
+    "/api/v1/atividades": {
+      "get": {
+        "tags": ["Atividades"],
+        "summary": "Listar atividades",
+        "responses": { "200": { "description": "Lista de atividades" } }
+      },
+      "post": {
+        "tags": ["Atividades"],
+        "summary": "Criar atividade",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "atividade": { "type": "object" } } }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Atividade criada" } }
+      }
+    },
+    "/api/v1/atividades/{id}": {
+      "get": {
+        "tags": ["Atividades"],
+        "summary": "Buscar atividade",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Atividade encontrada" } }
+      },
+      "put": {
+        "tags": ["Atividades"],
+        "summary": "Atualizar atividade",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "atividade": { "type": "object" } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Atividade atualizada" } }
+      },
+      "delete": {
+        "tags": ["Atividades"],
+        "summary": "Deletar atividade",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "204": { "description": "Deletado" } }
+      }
+    },
+    "/api/v1/contratos": {
+      "get": { "tags": ["Contratos"], "summary": "Listar contratos", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["Contratos"],
+        "summary": "Criar contrato",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "contrato": { "type": "object" } } } } } },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/api/v1/contratos/{id}": {
+      "get": { "tags": ["Contratos"], "summary": "Buscar contrato", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "put": { "tags": ["Contratos"], "summary": "Atualizar contrato", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "OK" } } },
+      "delete": { "tags": ["Contratos"], "summary": "Deletar contrato", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "Deletado" } } }
+    },
+    "/api/v1/financeiros": {
+      "get": { "tags": ["Financeiro"], "summary": "Listar registros financeiros", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["Financeiro"],
+        "summary": "Criar registro financeiro",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "financeiro": { "type": "object" } } } } } },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/api/v1/financeiros/{id}": {
+      "get": { "tags": ["Financeiro"], "summary": "Buscar financeiro", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "put": { "tags": ["Financeiro"], "summary": "Atualizar financeiro", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "OK" } } },
+      "delete": { "tags": ["Financeiro"], "summary": "Deletar financeiro", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "Deletado" } } }
+    },
+    "/api/v1/pos_vendas": {
+      "get": { "tags": ["Pós Vendas"], "summary": "Listar pós vendas", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["Pós Vendas"],
+        "summary": "Criar pós venda",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "pos_venda": { "type": "object" } } } } } },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/api/v1/pos_vendas/{id}": {
+      "get": { "tags": ["Pós Vendas"], "summary": "Buscar pós venda", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "put": { "tags": ["Pós Vendas"], "summary": "Atualizar pós venda", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "OK" } } },
+      "delete": { "tags": ["Pós Vendas"], "summary": "Deletar pós venda", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "Deletado" } } }
+    },
+    "/api/v1/faturamentos": {
+      "get": { "tags": ["Faturamentos"], "summary": "Listar faturamentos", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["Faturamentos"],
+        "summary": "Criar faturamento",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "faturamento": { "type": "object" } } } } } },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/api/v1/faturamentos/{id}": {
+      "get": { "tags": ["Faturamentos"], "summary": "Buscar faturamento", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "put": { "tags": ["Faturamentos"], "summary": "Atualizar faturamento", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "OK" } } },
+      "delete": { "tags": ["Faturamentos"], "summary": "Deletar faturamento", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "Deletado" } } }
+    },
+    "/api/v1/cupons": {
+      "get": { "tags": ["Cupons"], "summary": "Listar cupons", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "tags": ["Cupons"],
+        "summary": "Criar cupom",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "cupom": { "type": "object" } } } } } },
+        "responses": { "201": { "description": "Criado" } }
+      }
+    },
+    "/api/v1/cupons/{id}": {
+      "get": { "tags": ["Cupons"], "summary": "Buscar cupom", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "200": { "description": "OK" } } },
+      "put": { "tags": ["Cupons"], "summary": "Atualizar cupom", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "OK" } } },
+      "delete": { "tags": ["Cupons"], "summary": "Deletar cupom", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }], "responses": { "204": { "description": "Deletado" } } }
+    }
+  }
+}
